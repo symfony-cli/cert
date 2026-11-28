@@ -7,7 +7,6 @@ package cert
 import (
 	"bytes"
 	"fmt"
-	"io/ioutil"
 	"os"
 	"strings"
 
@@ -68,7 +67,7 @@ func (ca *CA) installPlatform() error {
 		return nil
 	}
 
-	cert, err := ioutil.ReadFile(ca.rootpath)
+	cert, err := os.ReadFile(ca.rootpath)
 	if err != nil {
 		return errors.Wrap(err, "failed to read root certificate")
 	}

@@ -7,7 +7,6 @@ package cert
 import (
 	"bytes"
 	"encoding/asn1"
-	"io/ioutil"
 	"os"
 
 	"github.com/pkg/errors"
@@ -57,7 +56,7 @@ func (ca *CA) installPlatform() error {
 	// Make trustSettings explicit, as older Go does not know the defaults.
 	// https://github.com/golang/go/issues/24652
 
-	plistFile, err := ioutil.TempFile("", "trust-settings")
+	plistFile, err := os.CreateTemp("", "trust-settings")
 	if err != nil {
 		return errors.Wrap(err, "failed to create temp file")
 	}
@@ -72,7 +71,7 @@ func (ca *CA) installPlatform() error {
 		return wrapCmdErr(err, "security trust-settings-export", out)
 	}
 
-	plistData, err := ioutil.ReadFile(plistFile.Name())
+	plistData, err := os.ReadFile(plistFile.Name())
 	if err != nil {
 		return errors.Wrap(err, "failed to read trust settings")
 	}
@@ -105,7 +104,7 @@ func (ca *CA) installPlatform() error {
 	if err != nil {
 		return errors.Wrap(err, "failed to serialize trust settings")
 	}
-	err = ioutil.WriteFile(plistFile.Name(), plistData, 0600)
+	err = os.WriteFile(plistFile.Name(), plistData, 0600)
 	if err != nil {
 		return errors.Wrap(err, "failed to write trust settings")
 	}

@@ -3,7 +3,6 @@ package cert
 import (
 	"crypto/x509"
 	"encoding/pem"
-	"io/ioutil"
 	"math/big"
 	"os"
 	"syscall"
@@ -30,7 +29,7 @@ var (
 
 func (ca *CA) installPlatform() error {
 	// Load cert
-	cert, err := ioutil.ReadFile(ca.rootpath)
+	cert, err := os.ReadFile(ca.rootpath)
 	if err != nil {
 		return errors.Wrap(err, "failed to read root certificate")
 	}

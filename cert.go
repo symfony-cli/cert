@@ -14,7 +14,6 @@ import (
 	"crypto/x509/pkix"
 	"encoding/asn1"
 	"encoding/pem"
-	"io/ioutil"
 	"log"
 	"math/big"
 	"net"
@@ -87,7 +86,7 @@ func (ca *CA) AsTLS() *tls.Certificate {
 }
 
 func (ca *CA) LoadCA() error {
-	certPEMBlock, err := ioutil.ReadFile(ca.rootpath)
+	certPEMBlock, err := os.ReadFile(ca.rootpath)
 	if err != nil {
 		return errors.Wrap(err, "failed to read the CA certificate")
 	}
@@ -99,7 +98,7 @@ func (ca *CA) LoadCA() error {
 	if err != nil {
 		return errors.Wrap(err, "failed to parse the CA certificate")
 	}
-	keyPEMBlock, err := ioutil.ReadFile(ca.keypath)
+	keyPEMBlock, err := os.ReadFile(ca.keypath)
 	if err != nil {
 		return errors.Wrap(err, "failed to read the CA key")
 	}
@@ -115,7 +114,7 @@ func (ca *CA) LoadCA() error {
 }
 
 func (ca *CA) IsTrusted() bool {
-	_, err := ioutil.ReadFile(ca.trustedpath)
+	_, err := os.ReadFile(ca.trustedpath)
 	return err == nil
 }
 
@@ -187,7 +186,7 @@ func (ca *CA) Uninstall() error {
 }
 
 func Cert(filename string) (tls.Certificate, error) {
-	p12, err := ioutil.ReadFile(filename)
+	p12, err := os.ReadFile(filename)
 	if err != nil {
 		return tls.Certificate{}, errors.WithStack(err)
 	}
@@ -206,7 +205,7 @@ func Cert(filename string) (tls.Certificate, error) {
 		if err != nil {
 			return tls.Certificate{}, errors.WithStack(err)
 		}
-		if err := errors.WithStack(ioutil.WriteFile(filename, pfxData, 0644)); err != nil {
+		if err := errors.WithStack(os.WriteFile(filename, pfxData, 0644)); err != nil {
 			return tls.Certificate{}, err
 		}
 
@@ -334,7 +333,7 @@ func (ca *CA) MakeCert(filename string, hosts []string) error {
 	if err != nil {
 		return errors.Wrap(err, "failed to generate PKCS#12")
 	}
-	if err := ioutil.WriteFile(filename, pfxData, 0644); err != nil {
+	if err := os.WriteFile(filename, pfxData, 0644); err != nil {
 		return errors.Wrap(err, "failed to save PKCS#12")
 	}
 	return nil
@@ -410,10 +409,10 @@ func (ca *CA) CreateCA() error {
 }
 
 func (ca *CA) save(privDER, cert []byte) error {
-	if err := ioutil.WriteFile(ca.keypath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privDER}), 0400); err != nil {
+	if err := os.WriteFile(ca.keypath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privDER}), 0400); err != nil {
 		return errors.Wrap(err, "failed to save CA key")
 	}
-	if err := ioutil.WriteFile(ca.rootpath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}), 0644); err != nil {
+	if err := os.WriteFile(ca.rootpath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}), 0644); err != nil {
 		return errors.Wrap(err, "failed to save CA key")
 	}
 	return nil

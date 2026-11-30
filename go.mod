@@ -1,6 +1,6 @@
 module github.com/symfony-cli/cert
 
-go 1.17
+go 1.25
 
 require (
 	github.com/pkg/errors v0.9.1
